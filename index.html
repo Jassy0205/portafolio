@@ -61,6 +61,15 @@ nav a.l:hover,nav a.l:focus-visible{opacity:1;color:#5fe3c0}
 .hint{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:#9db5b2;background:#0b1d2299;border:1px solid #1f3d45;border-radius:99px;padding:8px 14px}
 .hint i{width:8px;height:8px;border-radius:50%;background:#5fe3c0;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.25}}
+/* Indicador de deslizar (solo pantallas táctiles) */
+#swipe{position:absolute;left:50%;top:clamp(112px,16svh,170px);z-index:6;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:6px;color:#eef6f3;font-size:14px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .45s}
+.touch #swipe{display:flex}#swipe.on{opacity:1}
+#swipe svg{width:28px;height:28px;fill:none;stroke:#5fe3c0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:chev 1.8s ease-in-out infinite}
+.sw-pad{position:relative;width:44px;height:80px;border-radius:24px;border:1.5px solid #5fe3c0aa;background:#0b1d2299;backdrop-filter:blur(4px)}
+.sw-pad i{position:absolute;left:50%;bottom:10px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#5fe3c0;box-shadow:0 0 0 6px #5fe3c033;animation:swipe 1.8s cubic-bezier(.5,0,.3,1) infinite}
+#swipe span{margin-top:4px;background:#0b1d22b3;border:1px solid #1f3d45;border-radius:99px;padding:6px 12px}
+@keyframes swipe{0%{transform:translateY(0);opacity:0}15%{opacity:1}70%{transform:translateY(-38px);opacity:1}100%{transform:translateY(-38px);opacity:0}}
+@keyframes chev{0%,100%{transform:translateY(4px);opacity:.35}50%{transform:translateY(-4px);opacity:1}}
 .tag{position:absolute;z-index:5;transform:translate(-50%,-100%);font:600 14px Inter,sans-serif;color:#0b1d22;background:#eef6f3;border:0;border-radius:99px;padding:8px 14px;min-height:36px;cursor:pointer;white-space:nowrap;box-shadow:0 6px 18px #0006;transition:background .2s}
 .tag:hover,.tag:focus-visible,.tag.on{background:#5fe3c0;outline:none}
 .tag[hidden]{display:none}
@@ -142,6 +151,7 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:#9db5b2;background:#08151
       <p>Ingeniera electrónica en Manizales, cursando un Máster en Transformación Digital. Uno tecnología, proyectos STEM, aplicaciones web y videojuegos en Unity.</p>
       <span class="hint"><i></i>Desliza para encender el circuito</span>
     </div>
+    <div id="swipe" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><div class="sw-pad"><i></i></div><span>Desliza hacia arriba</span></div>
     <button class="tag" data-s="jassy" hidden><small>Hola</small>Soy Jassy</button>
     <button class="tag" data-s="iot" hidden><small>Experiencia</small>Aulas STEM e IoT</button>
     <button class="tag" data-s="gestion" hidden><small>Gestión</small>Proyectos y adquisiciones</button>
@@ -867,6 +877,10 @@ function moveTo(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((
  world.worldToLocal(pt);pt.y=0;collide(pt);J.target=pt;J.home=false;marker.position.set(pt.x,.03,pt.z);marker.material.opacity=.9;marker.scale.setScalar(1)}
 
 // Tarjeta de información que brota de la estación cuando Jassy llega
+// En pantallas táctiles: señal de «desliza hacia arriba» al abrir y cuando el recorrido se queda quieto
+const swipeEl=document.getElementById('swipe'),touchUI=matchMedia('(hover: none) and (pointer: coarse)').matches;
+if(touchUI)document.documentElement.classList.add('touch');
+let lastScroll=-1e9;addEventListener('scroll',()=>{lastScroll=performance.now()},{passive:true});
 const heroEl=document.querySelector('.hero'),ctrlEl=document.getElementById('ctrl'),skipEl=document.getElementById('skip');
 const cardEl=document.getElementById('card3d'),cardBody=cardEl.querySelector('.cb'),linkEl=document.getElementById('cardlink');
 let cardId=null;
@@ -893,6 +907,7 @@ function placeCard(){const W=stage.clientWidth,H=stage.clientHeight;
  l.setAttribute('d',`M${ax},${ay} C${ax+(ex-ax)*.5},${ay} ${ax+(ex-ax)*.5},${ey} ${ex},${ey}`);d.setAttribute('cx',ax);d.setAttribute('cy',ay);
  linkEl.style.opacity=cardEl.classList.contains('on')?1:0}
 function overlays(){heroEl.style.opacity=1-sm((pI-.04)/.1);ctrlEl.hidden=!freeMode;ctrlEl.style.opacity=freeMode?1:0;
+ if(touchUI){const idle=(performance.now()-lastScroll)/1000;swipeEl.classList.toggle('on',J.ready&&!freeMode&&!active&&idle>(pS<.003?.6:4))}
  skipEl.hidden=freeMode||pI<.5||!J.ready;againEl.hidden=!J.ready||pI<.5;
  ctrlEl.querySelector('b').textContent=J.near?`Pulsa E o «Ver más» para abrir «${INFO[J.near].h}»`:'WASD o flechas para caminar · clic en la placa para ir';
  placeCard()}
