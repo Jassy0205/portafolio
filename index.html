@@ -53,7 +53,7 @@ nav a.l:hover,nav a.l:focus-visible{opacity:1;color:#5fe3c0}
 #ctrl span{color:#9db5b2;font-size:13px}
 .tag.near{background:#5fe3c0;animation:nudge 1.2s ease-in-out infinite}
 @keyframes nudge{50%{transform:translate(-50%,-112%)}}
-#stage canvas{display:block;width:100%;height:100%;outline:none}
+#stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:pan-y!important}/* OrbitControls pone touch-action:none en el canvas y bloquea el scroll táctil */
 .hero{position:absolute;left:max(4vw,16px);bottom:clamp(24px,6vh,64px);max-width:440px;color:#eef6f3;pointer-events:none}
 .hero h1{font-size:clamp(40px,7vw,76px)}
 .hero h1 span{color:#ff9f6e}
